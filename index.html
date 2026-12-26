@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12363c">
-  <meta name="description" content="An interactive illustration of standby capacity, reassignment, expansion, and approval timing under joint prime-contractor failures.">
+  <meta name="description" content="An interactive illustration of standby capacity under joint prime-contractor failures, including a live browser-solved MILP lab and a saved Texas frontier.">
   <title>Standby capacity under joint prime failures | Research illustration</title>
   <meta property="og:type" content="website">
   <meta property="og:title" content="Two primes fail. What still holds?">
@@ -31,6 +31,7 @@
         <a href="#stress">Failure lab</a>
         <a href="#budget">Budget lab</a>
         <a href="#cover">Covering lab</a>
+        <a href="#live-milp">Live MILP</a>
         <a href="#timing">Timing</a>
         <a href="#method">Method</a>
       </nav>
@@ -266,9 +267,100 @@
       </div>
     </section>
 
+    <section class="section section-live" id="live-milp">
+      <div class="wrap">
+        <div class="section-kicker">06 <span aria-hidden="true">/</span> Live MILP</div>
+        <div class="section-intro">
+          <h2>Now let the solver choose.<br><em>A small MILP, solved in your browser.</em></h2>
+          <p>The Texas results above remain precomputed. This separate six-job instance is constructed for the lab: your choices build an integer program, and HiGHS WebAssembly solves it locally on your device. Nothing is sent to a server.</p>
+        </div>
+        <div class="lab-card milp-lab">
+          <div class="milp-controls">
+            <div class="milp-instance">
+              <span class="result-label">Constructed six-job instance</span>
+              <p><strong>A</strong> has three jobs, <strong>B</strong> has two, and <strong>C</strong> has one. Every job may name any firm except its own prime as its standby. <strong>S1</strong> and <strong>S2</strong> are standby-only firms; they never fail in this toy.</p>
+            </div>
+            <div class="milp-pair-block">
+              <div class="field-label" id="milp-pair-label">Protect these joint failures</div>
+              <div class="milp-pair-grid" role="group" aria-labelledby="milp-pair-label">
+                <label class="check-line milp-check">
+                  <input type="checkbox" data-milp-pair="AB" checked>
+                  <span class="check-ui" aria-hidden="true"></span>
+                  <span><strong>A + B</strong><small>3 + 2 jobs</small></span>
+                </label>
+                <label class="check-line milp-check">
+                  <input type="checkbox" data-milp-pair="AC" checked>
+                  <span class="check-ui" aria-hidden="true"></span>
+                  <span><strong>A + C</strong><small>3 + 1 jobs</small></span>
+                </label>
+                <label class="check-line milp-check">
+                  <input type="checkbox" data-milp-pair="BC" checked>
+                  <span class="check-ui" aria-hidden="true"></span>
+                  <span><strong>B + C</strong><small>2 + 1 jobs</small></span>
+                </label>
+              </div>
+              <p class="micro-note">Single-failure coverage is always enforced. Unchecked pairs are still evaluated in the result, but do not constrain the optimum.</p>
+            </div>
+            <div class="milp-loss-control">
+              <label for="milp-loss">Allowed uncovered jobs per protected pair <span class="range-value"><output id="milp-loss-value" for="milp-loss">0</output><small>d</small></span></label>
+              <input type="range" id="milp-loss" min="0" max="2" step="1" value="0">
+              <p class="micro-note">Require <span class="term-math">D<sub>e</sub> ≤ d</span> for every protected pair. Set <span class="term-math">d = 0</span> for zero uncovered jobs.</p>
+            </div>
+            <div class="action-row milp-actions">
+              <button type="button" class="button button-solid" id="milp-solve">Solve MILP <span aria-hidden="true">→</span></button>
+              <button type="button" class="text-button" data-milp-preset="single">Single failures only</button>
+              <button type="button" class="text-button" data-milp-preset="allow-one">All pairs · d = 1</button>
+              <button type="button" class="text-button" data-milp-preset="zero">All pairs · d = 0</button>
+            </div>
+            <p class="milp-status" id="milp-status" role="status">The model is ready. Press Solve, or change a requirement.</p>
+            <p class="micro-note" id="milp-model-stats">Loading model description…</p>
+          </div>
+          <div class="milp-output" aria-live="polite">
+            <div class="milp-placeholder" id="milp-placeholder">
+              <span class="result-label">Waiting for the first local solve</span>
+              <p>The first solve loads the self-hosted HiGHS WebAssembly runtime (about 4 MB, then cached by your browser). The integer model is then built and solved here, inside this tab.</p>
+            </div>
+            <div id="milp-result" hidden>
+              <div class="milp-score">
+                <span class="result-label">Minimum total reserve</span>
+                <div class="milp-objective-row"><output id="milp-objective">5</output><span>slots</span></div>
+                <p class="milp-solver-meta" id="milp-solver-meta">Optimal · HiGHS WebAssembly</p>
+              </div>
+              <div class="milp-outcome-grid">
+                <div>
+                  <div class="result-label">Reserved slots <span class="term-math">y<sub>b</sub></span></div>
+                  <ul class="milp-reserves" id="milp-reserves"></ul>
+                </div>
+                <div>
+                  <div class="result-label">Chosen standby assignments <span class="term-math">x<sub>ub</sub></span></div>
+                  <ul class="milp-assignments" id="milp-assignments"></ul>
+                </div>
+              </div>
+              <div class="milp-loss-results">
+                <div class="result-label">What this roster implies</div>
+                <div class="table-scroll">
+                  <table class="milp-loss-table">
+                    <thead><tr><th scope="col">Pair</th><th scope="col">Direct</th><th scope="col">Overload</th><th scope="col">D<sub>e</sub></th><th scope="col">Requirement</th></tr></thead>
+                    <tbody id="milp-loss-body"></tbody>
+                  </table>
+                </div>
+              </div>
+              <p class="micro-note milp-result-note">One proven-optimal solution is shown. Tied optima may return different assignments or reserve splits.</p>
+            </div>
+          </div>
+        </div>
+        <details class="milp-details">
+          <summary>Inspect the actual MILP sent to HiGHS</summary>
+          <p>Binary <span class="term-math">x</span> chooses one eligible standby for each job. Integer <span class="term-math">y</span> is reserved capacity. Continuous <span class="term-math">o</span> is a nonnegative auxiliary that represents surviving-standby overload in a protected pair. The objective is to minimise <span class="term-math">K = Σ<sub>b</sub> y<sub>b</sub></span>.</p>
+          <pre id="milp-lp" tabindex="0">Model will appear after the solver module loads.</pre>
+        </details>
+        <p class="micro-note">This six-job model is a teaching example, not a Texas group. Its data and losses are constructed; the actual optimizer is HiGHS 1.16.1 compiled to WebAssembly (MIT), run in a Web Worker.</p>
+      </div>
+    </section>
+
     <section class="section" id="timing">
       <div class="wrap">
-        <div class="section-kicker">06 <span aria-hidden="true">/</span> The approval timing</div>
+        <div class="section-kicker">07 <span aria-hidden="true">/</span> The approval timing</div>
         <div class="section-intro">
           <h2>The same resources do not have a single value.<br><em>When they count matters.</em></h2>
           <p>Final tests and resource caps stay fixed. Only the requirements for the <em>initial</em> roster change. Choose a review rule to see what it rules out.</p>
@@ -312,10 +404,10 @@
 
     <section class="section section-tint" id="method">
       <div class="wrap">
-        <div class="section-kicker">07 <span aria-hidden="true">/</span> What the solver does</div>
+        <div class="section-kicker">08 <span aria-hidden="true">/</span> What the solver does</div>
         <div class="section-intro">
           <h2>The model turns a contract question<br><em>into integer covering problems.</em></h2>
-          <p>The complete Texas calculations are solved beforehand with exact mixed-integer programming; this page reads saved results. Here is the mathematical route behind the labs above.</p>
+          <p>The complete Texas calculations are solved beforehand with exact mixed-integer programming; the Texas labs read those saved results. The six-job Live MILP above is the separate model solved in your browser. Here is the mathematical route behind both.</p>
         </div>
         <ol class="method-steps">
           <li>
@@ -345,7 +437,7 @@
     <section class="section limits" aria-labelledby="limits-title">
       <div class="wrap limits-grid">
         <div>
-          <div class="section-kicker">08 <span aria-hidden="true">/</span> What this is not</div>
+          <div class="section-kicker">09 <span aria-hidden="true">/</span> What this is not</div>
           <h2 id="limits-title">A stress test, not a forecast.</h2>
         </div>
         <ul>
@@ -369,11 +461,12 @@
       <div class="footer-links">
         <a href="data/tx_budget_frontier.csv">Texas frontier data</a>
         <a href="data/approval_checkpoints.csv">Approval checkpoint data</a>
+        <a href="assets/vendor/highs/LICENSE.txt">HiGHS WebAssembly licence (MIT)</a>
         <a href="https://github.com/zhangys11/procure">Source on GitHub</a>
       </div>
     </div>
     <div class="wrap footer-note">
-      <p>All Texas values are precomputed from the paper's saved optimization results. No MILP solver runs in your browser. This page collects no personal data and uses no external fonts or analytics.</p>
+      <p>All Texas values are precomputed from the paper's saved optimization results. The separate six-job Live MILP lab is solved locally with HiGHS WebAssembly; the Texas frontier is not recomputed in the browser. This page collects no personal data and uses no external fonts or analytics.</p>
       <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </footer>

@@ -8,9 +8,10 @@ A self-contained, static companion to the manuscript
 *Reallocating and expanding standby capacity under joint failures of prime
 contractors* by Qian Shang, Xiaoyu Zhang, Yingfeng Zhao, and Yinsheng Zhang.
 
-The page uses no backend, analytics, external fonts, or third-party JavaScript.
-All Texas values are read from saved optimization results; no mixed-integer
-solver runs in the browser.
+The page uses no backend, analytics, or external network dependencies. All
+Texas values are read from saved optimization results. A separate six-job
+teaching model is solved live in the browser by the self-hosted HiGHS
+WebAssembly runtime.
 
 ## What the site shows
 
@@ -25,7 +26,12 @@ solver runs in the browser.
 3. **Covering lab.** A three-set hitting-set example. Any two firms hit every
    shortage set; no one firm does. This is the combinatorial structure behind
    the paper's set-multicover repair problem.
-4. **Approval timing.** Click through the four Texas approval rules. Final
+4. **Live MILP.** Choose which joint failures to protect and the allowed loss
+   per pair. The page builds a small integer program from a constructed
+   six-job instance and solves it locally in a Web Worker with HiGHS 1.16.1
+   WebAssembly. The lab shows the chosen assignments, reserved slots, scenario
+   losses, model statistics, and the generated LP file.
+5. **Approval timing.** Click through the four Texas approval rules. Final
    tests and resource caps stay fixed, but blocked pairs move from 144 to 120
    as the initial review is relaxed. The order of relaxation matters.
 
@@ -40,11 +46,28 @@ the set-multicover reformulation, HiGHS/SciPy MILPs, and the nondominated
 | `data/tx_budget_frontier.csv` | Copy of the Texas three-dimensional frontier used for Fig. 2A (19 nondominated rows). |
 | `data/approval_checkpoints.csv` | Copy of the saved approval checkpoint table; the timed comparison uses the Texas row with caps `(20, 23, 42)`. |
 | `assets/example.svg` | Fig. 1 from the current manuscript. |
+| `assets/live-milp-core.js` | Data and LP builder for the constructed six-job lab instance; not Texas data. |
+| `assets/vendor/highs/` | Self-hosted highs-js 1.16.1 runtime (`highs.mjs`, `highs.wasm`) and MIT licence. Loaded lazily by the Live MILP lab. |
 
 `scripts/build_data.py` converts the two CSV files into `assets/demo-data.js`.
 The interface, labels, and small examples are in `index.html`,
 `assets/styles.css`, and `assets/app.js`. `index.html` has no build step: serve
 the directory with any static file server.
+
+The six-job instance has three jobs for A, two for B and one for C. Any other
+firm is eligible as that job's standby, and S1/S2 are standby-only firms. The
+MILP chooses binary standby assignments `x`, integer reserves `y` and
+nonnegative overload auxiliaries `o`, minimises `sum_b y_b`, enforces
+single-failure coverage, and requires `D_e <= d` for each protected pair. The
+default key numbers (all pairs; `d = 0, 1, 2`) are 5, 4 and 3 slots. These are
+constructed teaching results, not Texas results.
+
+The solver runs only after the section approaches the viewport. The first solve
+downloads roughly 4 MB of WebAssembly; later solves are local and normally take
+tens of milliseconds for this small model. Results state the solver status,
+objective, wall-clock solve time, assignments and losses. A result is shown
+only after its protected-pair constraints are independently checked in the
+page.
 
 ## Local preview
 
@@ -66,6 +89,8 @@ python3 scripts/build_data.py
 - A slot is an abstract unit of takeover capacity for one job; the calculations
   do not identify crews, incremental capacity prices, or actual monetary
   savings.
+- The Live MILP lab is a constructed six-job teaching instance. Its outputs are
+  not estimates for Texas and are not used in the paper's results.
 - The page is a research illustration, not a procurement recommendation or a
   legal opinion.
 

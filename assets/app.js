@@ -346,4 +346,258 @@
     });
     approvalTable.appendChild(row);
   });
+
+  // ── Live MILP lab (small constructed instance, solved locally) ─────────
+  const milpState = {
+    core: null,
+    corePromise: null,
+    worker: null,
+    requestId: 0,
+    timer: null,
+    autoStarted: false,
+    hasResult: false,
+  };
+
+  function readMilpState() {
+    return {
+      protectedPairs: $$("[data-milp-pair]:checked").map((input) => input.dataset.milpPair),
+      lossLimit: Number($("#milp-loss").value),
+    };
+  }
+
+  function setMilpStatus(message, isError = false) {
+    const status = $("#milp-status");
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+  }
+
+  function updateMilpPreview() {
+    const state = readMilpState();
+    $("#milp-loss-value").textContent = state.lossLimit;
+    if (milpState.core) {
+      const model = milpState.core.buildMILP(state);
+      $("#milp-model-stats").textContent =
+        `${model.stats.binary} binary x · ${model.stats.integer} integer y · ` +
+        `${model.stats.continuous} overload o · ${model.stats.rows} constraints`;
+      $("#milp-lp").textContent = model.lp;
+    }
+  }
+
+  async function ensureMilpCore() {
+    if (!milpState.corePromise) {
+      const moduleUrl = new URL("assets/live-milp-core.js", document.baseURI).href;
+      milpState.corePromise = import(moduleUrl).then((core) => {
+        milpState.core = core;
+        updateMilpPreview();
+        return core;
+      });
+    }
+    return milpState.corePromise;
+  }
+
+  function showMilpFailure(message) {
+    milpState.hasResult = false;
+    $("#milp-result").hidden = true;
+    $("#milp-placeholder").hidden = false;
+    $("#milp-placeholder p").textContent = message;
+    setMilpStatus("The local solve did not return an optimum.", true);
+  }
+
+  function showMilpResult(payload) {
+    const core = milpState.core;
+    if (!core) throw new Error("The model description has not loaded.");
+    if (!payload.ok) {
+      showMilpFailure(`HiGHS returned “${payload.status}”. This small model is normally feasible; try again or relax the requirements.`);
+      return;
+    }
+    if (payload.objective !== Object.values(payload.reserves).reduce((a, b) => a + b, 0)) {
+      throw new Error("The returned objective does not match the returned reserves.");
+    }
+    const protectedSet = new Set(payload.activePairs);
+    const losses = core.LAB.pairs.map((pair) => ({
+      pair,
+      loss: core.lossFor(payload.assignment, payload.reserves, pair),
+      protected: protectedSet.has(pair.id),
+    }));
+    for (const item of losses) {
+      if (item.protected && item.loss.total > payload.lossLimit) {
+        throw new Error("The returned assignment violates a protected loss limit.");
+      }
+    }
+
+    $("#milp-objective").textContent = payload.objective;
+    $("#milp-solver-meta").textContent =
+      `${payload.status} · HiGHS 1.16.1 WebAssembly · ${payload.elapsedMs} ms solve time`;
+
+    const reserves = $("#milp-reserves");
+    reserves.replaceChildren();
+    for (const firm of core.LAB.standby) {
+      const item = document.createElement("li");
+      const value = payload.reserves[firm];
+      if (value > 0) item.classList.add("is-positive");
+      const name = document.createElement("span");
+      name.className = "firm";
+      name.textContent = firm;
+      const amount = document.createElement("span");
+      amount.className = "amount";
+      amount.textContent = value;
+      item.append(name, amount);
+      reserves.appendChild(item);
+    }
+
+    const assignments = $("#milp-assignments");
+    assignments.replaceChildren();
+    for (const job of core.LAB.jobs) {
+      const item = document.createElement("li");
+      item.append(document.createTextNode(job.id));
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      item.append(arrow, document.createTextNode(payload.assignment[job.id]));
+      assignments.appendChild(item);
+    }
+
+    const lossBody = $("#milp-loss-body");
+    lossBody.replaceChildren();
+    for (const item of losses) {
+      const row = document.createElement("tr");
+      if (item.protected) row.classList.add("is-protected");
+      const values = [
+        item.pair.id, item.loss.direct, item.loss.overload, item.loss.total,
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = String(value);
+        row.appendChild(cell);
+      }
+      const requirement = document.createElement("td");
+      requirement.className = "requirement";
+      requirement.textContent = item.protected
+        ? `protected · D ≤ ${payload.lossLimit}`
+        : "not protected";
+      row.appendChild(requirement);
+      lossBody.appendChild(row);
+    }
+
+    $("#milp-placeholder").hidden = true;
+    $("#milp-result").hidden = false;
+    $("#milp-placeholder p").textContent =
+      "The first solve loads the self-hosted HiGHS WebAssembly runtime (about 4 MB, then cached by your browser). The integer model is then built and solved here, inside this tab.";
+    milpState.hasResult = true;
+    setMilpStatus(`Solved locally in ${payload.elapsedMs} ms. No model input left this browser.`);
+  }
+
+  function onMilpMessage(event) {
+    const message = event.data;
+    if (!message) return;
+    if (message.type === "result") {
+      if (message.id !== milpState.requestId) return;
+      if (!message.payload || !message.payload.ok) {
+        if (message.payload && !message.payload.ok) {
+          showMilpFailure(`HiGHS returned “${message.payload.status}”. This small model is normally feasible; try again or relax the requirements.`);
+        } else {
+          showMilpFailure("The solver returned an empty result. Try Solve again.");
+        }
+        return;
+      }
+      try {
+        showMilpResult(message.payload);
+      } catch (error) {
+        showMilpFailure(`The result could not be verified: ${error.message}`);
+      }
+    } else if (message.type === "error") {
+      if (message.id !== milpState.requestId) return;
+      showMilpFailure(`HiGHS could not solve this model: ${message.error}`);
+    }
+  }
+
+  function ensureMilpWorker() {
+    if (milpState.worker) return milpState.worker;
+    const workerUrl = new URL("assets/live-milp-worker.js", document.baseURI);
+    const worker = new Worker(workerUrl, { type: "module" });
+    worker.addEventListener("message", onMilpMessage);
+    worker.addEventListener("error", () => {
+      if (milpState.worker === worker) {
+        worker.terminate();
+        milpState.worker = null;
+      }
+      showMilpFailure("The browser could not start the local HiGHS WebAssembly solver. Check that the site is served over HTTP(S) and try again.");
+    });
+    milpState.worker = worker;
+    return worker;
+  }
+
+  async function solveMilp() {
+    clearTimeout(milpState.timer);
+    milpState.timer = null;
+    const state = readMilpState();
+    const id = ++milpState.requestId;
+    setMilpStatus(milpState.hasResult ? "Re-solving the model…" : "Loading HiGHS WebAssembly and solving the model…");
+    try {
+      const core = await ensureMilpCore();
+      if (id !== milpState.requestId) return;
+      const worker = ensureMilpWorker();
+      const model = core.buildMILP(state);
+      $("#milp-model-stats").textContent =
+        `${model.stats.binary} binary x · ${model.stats.integer} integer y · ` +
+        `${model.stats.continuous} overload o · ${model.stats.rows} constraints`;
+      $("#milp-lp").textContent = model.lp;
+      worker.postMessage({ type: "solve", id, ...state });
+    } catch (error) {
+      if (id === milpState.requestId) {
+        milpState.corePromise = null;
+        showMilpFailure(`The local solver module could not load: ${error.message}`);
+      }
+    }
+  }
+
+  function scheduleMilpSolve(delay = 250) {
+    clearTimeout(milpState.timer);
+    milpState.timer = setTimeout(() => {
+      milpState.timer = null;
+      milpState.autoStarted = true;
+      solveMilp();
+    }, delay);
+  }
+
+  $$("[data-milp-pair]").forEach((input) => {
+    input.addEventListener("change", () => {
+      updateMilpPreview();
+      scheduleMilpSolve();
+    });
+  });
+  $("#milp-loss").addEventListener("input", () => {
+    updateMilpPreview();
+    scheduleMilpSolve(220);
+  });
+  $("#milp-solve").addEventListener("click", () => {
+    milpState.autoStarted = true;
+    solveMilp();
+  });
+  $$("[data-milp-preset]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const showAll = button.dataset.milpPreset !== "single";
+      $$("[data-milp-pair]").forEach((input) => { input.checked = showAll; });
+      $("#milp-loss").value = button.dataset.milpPreset === "allow-one" ? "1" : "0";
+      updateMilpPreview();
+      milpState.autoStarted = true;
+      scheduleMilpSolve(0);
+    });
+  });
+
+  // Load and solve the small model only when the lab is close to the viewport.
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        if (!milpState.autoStarted) {
+          milpState.autoStarted = true;
+          solveMilp();
+        }
+      }
+    }, { rootMargin: "240px 0px", threshold: 0.01 });
+    observer.observe($("#live-milp"));
+  }
+  updateMilpPreview();
 })();

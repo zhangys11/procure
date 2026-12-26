@@ -1,0 +1,4 @@
+highs-js 1.16.1 (bundles HiGHS 1.16.1)
+https://github.com/ERGO-Code/highs-js
+https://www.npmjs.com/package/highs
+MIT licence; see LICENSE.txt.
