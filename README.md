@@ -4,7 +4,7 @@ Live site: **https://zhangys11.github.io/procure/**
 
 ![Preview of the standby-capacity interactive illustration](assets/social-card.png)
 
-A self-contained, static companion to the manuscript
+A static companion to the manuscript
 *Reallocating and expanding standby capacity under joint failures of prime
 contractors* by Qian Shang, Xiaoyu Zhang, Yingfeng Zhao, and Yinsheng Zhang.
 
