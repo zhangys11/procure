@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12363c">
+  <meta name="description" content="An interactive illustration of standby capacity, reassignment, expansion, and approval timing under joint prime-contractor failures.">
+  <title>Standby capacity under joint prime failures | Research illustration</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Two primes fail. What still holds?">
+  <meta property="og:description" content="An interactive illustration of shared standby capacity, reassignment, expansion, and approval timing under joint prime-contractor failures.">
+  <meta property="og:url" content="https://zhangys11.github.io/procure/">
+  <meta property="og:image" content="https://zhangys11.github.io/procure/assets/social-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://zhangys11.github.io/procure/">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="assets/demo-data.js"></script>
+  <script defer src="assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="#top" aria-label="Standby capacity illustration, back to top">
+        <span class="brand-mark" aria-hidden="true">SC</span>
+        <span class="brand-text">Standby capacity <small>research illustration</small></span>
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#idea">Setting</a>
+        <a href="#stress">Failure lab</a>
+        <a href="#budget">Budget lab</a>
+        <a href="#cover">Covering lab</a>
+        <a href="#timing">Timing</a>
+        <a href="#method">Method</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>Interactive research illustration</p>
+          <h1>Two primes fail.<br><em>What still holds?</em></h1>
+          <p class="paper-title">A companion to <cite>Reallocating and expanding standby capacity under joint failures of prime contractors</cite></p>
+          <p class="lede">A public buyer names a backup contractor for every project and reserves <strong>slots</strong> with those firms. This is a small, hands-on tour of a harder question: when two primary contractors fail together, what can the buyer still guarantee&mdash;and which lever actually changes the answer?</p>
+          <div class="hero-actions">
+            <a class="button button-solid" href="#idea">Explore the model <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="scope-note"><strong>Scope.</strong> Research illustration. The standby agreements and failures are constructed scenarios, not observed outages. No result here is an outage probability or a live procurement recommendation.</p>
+        </div>
+        <figure class="hero-figure">
+          <div class="figure-toolbar"><span>FIG. 1</span><span>THE SAME TWO FAILED PRIMES</span></div>
+          <img src="assets/example.svg" alt="Two roster diagrams: under M, Bryan's standby Firm 15 fails, leaving one direct loss; under A, both jobs use Firm 10 with one slot, leaving one unit of overload.">
+          <figcaption>Both rosters leave one project uncovered. Only A can erase the loss by buying one more slot, because Firm 10 is authorized for both jobs.</figcaption>
+        </figure>
+      </div>
+      <div class="stat-band">
+        <div class="wrap stat-grid">
+          <div class="stat"><strong>3,649</strong><span>Texas highway projects</span></div>
+          <div class="stat"><strong>39,528</strong><span>joint-failure scenarios</span></div>
+          <div class="stat"><strong>12.17%</strong><span>fewer reserved slots than the runner-up benchmark</span></div>
+          <div class="stat"><strong>469</strong><span>scenarios above their loss limits</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="idea">
+      <div class="wrap">
+        <div class="section-kicker">01 <span aria-hidden="true">/</span> The setting</div>
+        <div class="section-intro">
+          <h2>A standby is an authorization.<br><em>A slot is capacity.</em></h2>
+          <p>The model separates two things that are easy to blur together: <strong>who is allowed to take over a job</strong>, and <strong>how much takeover capacity sits at that firm</strong>. That separation is where both the optimization problem and the paper's conclusions begin.</p>
+        </div>
+        <dl class="term-grid">
+          <div><dt>Prime contractor</dt><dd>The firm awarded a job and responsible for completing it.</dd></div>
+          <div><dt>Standby assignment</dt><dd>Before failures, the buyer names one eligible alternative firm for each job. That firm is the job's only authorized standby.</dd></div>
+          <div><dt>Reserved slots <span class="term-math">y<sub>b</sub></span></dt><dd>An integer number of one-job takeover units reserved at standby firm <span class="term-math">b</span>. A slot is a modeling unit; it does not represent a company's entire workforce.</dd></div>
+          <div><dt>Shared reserve</dt><dd>Within one procurement group, a firm's reserved slots are shared across projects and across possible failure scenarios. One slot can help in different scenarios, but covers at most one displaced job in a realized scenario.</dd></div>
+          <div><dt>Direct loss</dt><dd>When a job's authorized standby itself fails, the job loses its only authorized substitute. Adding slots somewhere else cannot repair this.</dd></div>
+          <div><dt>Overload</dt><dd>When a surviving standby receives more requests than its reserved slots, the excess requests are uncovered.</dd></div>
+        </dl>
+        <div class="loss-equation">
+          <div class="equation-label">THE LOSS OF A JOINT-FAILURE SCENARIO <span>EQ. 2</span></div>
+          <div class="equation-line" aria-label="D sub e equals a sub e plus o sub e"><span>D<sub>e</sub></span><span>=</span><span class="term-blue">a<sub>e</sub> <small>direct loss</small></span><span>+</span><span class="term-orange">o<sub>e</sub> <small>overload</small></span></div>
+          <p>Here <span class="term-math">e = {i, j}</span> is the pair of failed prime contractors. The two terms have different remedies: changing an assignment can address direct loss; obtaining more slots from a surviving standby can address overload.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="stress">
+      <div class="wrap">
+        <div class="section-kicker">02 <span aria-hidden="true">/</span> The failure mechanism</div>
+        <div class="section-intro">
+          <h2>Same failed primes. Same total loss.<br><em>Only one roster can use an extra slot.</em></h2>
+          <p>Switch between the two rosters from Fig. 1. Then add one reserved slot at Firm 10. The important difference is not how many jobs are uncovered, but <strong>why</strong> one is uncovered.</p>
+        </div>
+        <div class="lab-card stress-lab">
+          <div class="lab-controls">
+            <div class="field-label" id="roster-label">Roster</div>
+            <div class="segmented" role="group" aria-labelledby="roster-label">
+              <button type="button" class="seg-button is-active" data-roster="M" aria-pressed="true"><span>M</span> Reference</button>
+              <button type="button" class="seg-button" data-roster="A" aria-pressed="false"><span>A</span> Alternative</button>
+            </div>
+            <label class="check-line" for="extra-slot">
+              <input type="checkbox" id="extra-slot">
+              <span class="check-ui" aria-hidden="true"></span>
+              <span>Add one reserved slot at Firm 10</span>
+            </label>
+          </div>
+          <div class="stress-stage" aria-live="polite">
+            <div class="jobs">
+              <article class="job-card">
+                <span class="job-city">Bryan</span>
+                <small>Prime 469 fails</small>
+                <p>Authorized standby</p>
+                <strong id="standby-bryan">Firm 15</strong>
+              </article>
+              <div class="failure-mark" aria-hidden="true">×</div>
+              <article class="job-card">
+                <span class="job-city">Lufkin</span>
+                <small>Prime 15 fails</small>
+                <p>Authorized standby</p>
+                <strong id="standby-lufkin">Firm 10</strong>
+              </article>
+              <div class="firms">
+                <div class="firm-card firm-failed" id="firm15-card">
+                  <div><strong>Firm 15</strong><span class="status-tag">failed</span></div>
+                  <p>No surviving capacity</p>
+                </div>
+                <div class="firm-card" id="firm10-card">
+                  <div><strong>Firm 10</strong><span class="status-tag status-good">survives</span></div>
+                  <p id="firm10-load">1 call · 1 slot</p>
+                  <div class="slot-pips" id="firm10-pips" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+            <div class="loss-readout">
+              <div><span>Direct loss</span><strong id="loss-direct">1</strong></div>
+              <div><span>Overload</span><strong id="loss-overload">0</strong></div>
+              <div class="loss-total"><span>Uncovered jobs</span><strong id="loss-total">1</strong></div>
+            </div>
+            <p class="lab-message" id="stress-message"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="decisions">
+      <div class="wrap">
+        <div class="section-kicker">03 <span aria-hidden="true">/</span> The levers</div>
+        <div class="section-intro section-intro-narrow">
+          <h2>Three different decisions, not one dial.</h2>
+          <p>They are made before failures. Changing one does not automatically change another.</p>
+        </div>
+        <div class="lever-grid">
+          <article class="lever-card">
+            <div class="lever-mark">01</div>
+            <h3>Standby reassignment</h3>
+            <p>Change which eligible firm is authorized to take over a job.</p>
+            <footer><span>Changes</span><code>x<sub>ub</sub></code><span>who may be called</span></footer>
+          </article>
+          <article class="lever-card">
+            <div class="lever-mark">02</div>
+            <h3>Reservation transfer</h3>
+            <p>Move an existing reserved slot from one firm to another. The total number of slots is unchanged.</p>
+            <footer><span>Counts</span><code>W</code><span>slots moved</span></footer>
+          </article>
+          <article class="lever-card lever-card-accent">
+            <div class="lever-mark">03</div>
+            <h3>Capacity expansion</h3>
+            <p>Buy an additional reserved slot from an already eligible, surviving standby. This does not add a firm to the candidate pool.</p>
+            <footer><span>Counts</span><code>R<sub>F</sub></code><span>new slots needed</span></footer>
+          </article>
+        </div>
+        <p class="micro-note">The paper's Texas approval comparison also caps a third operational count, <code>L</code>: the number of jobs that change standbys. In the budget lab below, job changes are uncapped, as in Fig. 2.</p>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="budget">
+      <div class="wrap">
+        <div class="section-kicker section-kicker-light">04 <span aria-hidden="true">/</span> The budget frontier</div>
+        <div class="section-intro section-intro-light">
+          <h2>Sometimes one extra transfer or one extra slot changes nothing.<br><em>Both together can.</em></h2>
+          <p>Set how many existing slots the buyer may move and how many new slots the buyer may buy. The value is the minimum number of blocked prime pairs, allowing unlimited job reassignments at this frontier.</p>
+        </div>
+        <div class="lab-card budget-lab">
+          <div class="budget-controls">
+            <label for="w-slider">Existing slots moved <span class="range-value"><output id="w-value" for="w-slider">19</output><small>w</small></span></label>
+            <input type="range" id="w-slider" min="0" max="20" step="1" value="19">
+            <label for="r-slider">New slots purchased <span class="range-value"><output id="r-value" for="r-slider">22</output><small>r</small></span></label>
+            <input type="range" id="r-slider" min="0" max="23" step="1" value="22">
+            <div class="preset-row" aria-label="Example settings">
+              <button type="button" class="text-button" data-preset="19,22">Joint threshold · 19 / 22</button>
+              <button type="button" class="text-button" data-preset="20,23">Staged solution · 20 / 23</button>
+              <button type="button" class="text-button" data-preset="0,0">No added budget · 0 / 0</button>
+            </div>
+            <p class="micro-note">Start at 19 / 22. Add one to either slider: the result stays 145. Move both one step to 20 / 23: the result falls to 144.</p>
+          </div>
+          <div class="budget-result">
+            <span class="result-label">Minimum blocked prime pairs</span>
+            <output class="result-number" id="j-value" aria-live="polite">145</output>
+            <p class="result-sub">J*, with job changes uncapped</p>
+            <p class="budget-note" id="budget-note"></p>
+            <dl class="next-step">
+              <div><dt>Move one more only</dt><dd id="next-w">—</dd></div>
+              <div><dt>Buy one more only</dt><dd id="next-r">—</dd></div>
+              <div><dt>Do both</dt><dd id="next-both">—</dd></div>
+            </dl>
+          </div>
+          <figure class="budget-figure">
+            <div class="figure-toolbar figure-toolbar-dark"><span>FIG. 2A · TEXAS FRONTIER</span><span>SAVED OPTIMUM PER BUDGET</span></div>
+            <svg id="frontier-chart" role="img" aria-labelledby="frontier-title frontier-desc"></svg>
+            <figcaption id="frontier-desc">Each point is a nondominated saved optimum. Position shows the two resource ceilings; colour shows blocked pairs, from orange (higher) to blue (lower). The ring marks the frontier point attaining the current minimum.</figcaption>
+          </figure>
+        </div>
+        <details class="data-details">
+          <summary>Show the saved frontier values</summary>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Existing slots moved (W)</th><th scope="col">New slots (R)</th><th scope="col">Blocked pairs (J)</th></tr></thead>
+              <tbody id="frontier-table-body"></tbody>
+            </table>
+          </div>
+          <p class="micro-note micro-note-light">Source: the paper's Texas redesign frontier. These are minima under upper bounds; the displayed solution need not use the full allowance.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="cover">
+      <div class="wrap">
+        <div class="section-kicker">05 <span aria-hidden="true">/</span> A hard covering choice</div>
+        <div class="section-intro">
+          <h2>Repair is easy once you can see the set it has to hit.<br><em>The hard part is finding a minimum one.</em></h2>
+          <p>A new slot at a firm can repair several shortage sets at once. Here is a tiny version. Each scenario still needs one unit of extra coverage, and can receive it from any firm in its listed set. Select firms until every scenario is hit.</p>
+        </div>
+        <div class="lab-card cover-lab">
+          <div class="cover-choice">
+            <div class="field-label" id="firm-label">Add a slot at</div>
+            <div class="firm-picker" role="group" aria-labelledby="firm-label">
+              <button type="button" class="firm-button" data-firm="1" aria-pressed="false"><span>1</span>Firm 1</button>
+              <button type="button" class="firm-button" data-firm="2" aria-pressed="false"><span>2</span>Firm 2</button>
+              <button type="button" class="firm-button" data-firm="3" aria-pressed="false"><span>3</span>Firm 3</button>
+            </div>
+            <div class="action-row">
+              <button type="button" class="text-button" id="hit-example">Load a minimum solution</button>
+              <button type="button" class="text-button" id="hit-reset">Clear</button>
+            </div>
+          </div>
+          <div class="cover-status" aria-live="polite">
+            <div class="field-label">Shortage sets still to hit</div>
+            <ul class="set-list">
+              <li data-hit-set="12"><span class="set-name">{1, 2}</span><span class="set-state">not yet hit</span></li>
+              <li data-hit-set="23"><span class="set-name">{2, 3}</span><span class="set-state">not yet hit</span></li>
+              <li data-hit-set="13"><span class="set-name">{1, 3}</span><span class="set-state">not yet hit</span></li>
+            </ul>
+            <p class="hit-count"><span id="hit-count">0</span> firms selected</p>
+            <p class="lab-message" id="hit-message">Select a firm to begin.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <span class="callout-label">Why this matters</span>
+          <p>Any two firms cover all three sets, but no single firm does. So the minimum hitting-set size is <strong>2</strong>. In the full model there are thousands of scenarios and candidate slot copies; solving this multicover problem is NP-hard. The exact paper results use mixed-integer programming, not a greedy guess.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="timing">
+      <div class="wrap">
+        <div class="section-kicker">06 <span aria-hidden="true">/</span> The approval timing</div>
+        <div class="section-intro">
+          <h2>The same resources do not have a single value.<br><em>When they count matters.</em></h2>
+          <p>Final tests and resource caps stay fixed. Only the requirements for the <em>initial</em> roster change. Choose a review rule to see what it rules out.</p>
+        </div>
+        <div class="lab-card timing-lab">
+          <div class="timeline" role="group" aria-label="Approval rules, from most staged to one-step">
+            <button type="button" class="time-step is-active" data-timing="0" aria-pressed="true"><span class="time-name">Staged</span><span class="time-short">Single + G + H</span><strong>144</strong></button>
+            <button type="button" class="time-step" data-timing="1" aria-pressed="false"><span class="time-name">Drop H cap</span><span class="time-short">Single + G</span><strong>140</strong></button>
+            <button type="button" class="time-step" data-timing="2" aria-pressed="false"><span class="time-name">Drop G too</span><span class="time-short">Single only</span><strong>124</strong></button>
+            <button type="button" class="time-step is-final" data-timing="3" aria-pressed="false"><span class="time-name">One step</span><span class="time-short">Final tests only</span><strong>120</strong></button>
+          </div>
+          <div class="timing-detail" aria-live="polite">
+            <div class="timing-copy">
+              <span class="result-label">Blocked pairs at optimum</span>
+              <div class="timing-value"><output id="timing-value">144</output><span id="timing-delta"></span></div>
+              <h3 id="timing-title">Staged approval</h3>
+              <p id="timing-text">The interim roster must pass single-failure coverage, the group loss standard G, and the exception-count cap H before added slots count.</p>
+            </div>
+            <div class="timing-rules">
+              <span class="result-label">What stays the same</span>
+              <ul class="check-list">
+                <li>Texas caps: 20 moved, 23 added, 42 jobs reassigned</li>
+                <li>Final roster: single coverage + G + protected limits</li>
+                <li>Objective: minimise blocked prime pairs J</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="micro-note">The comparison is an optimum under upper bounds. An actual agency budget is unobserved, and the displayed solution may use fewer resources. The order of relaxation matters: dropping G first gives 131, not 124.</p>
+        <details class="data-details data-details-light">
+          <summary>See all three saved samples</summary>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Sample</th><th scope="col">Caps (w, r, ℓ)</th><th scope="col">Staged</th><th scope="col">Drop H cap</th><th scope="col">Drop G too</th><th scope="col">One step</th></tr></thead>
+              <tbody id="approval-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section section-tint" id="method">
+      <div class="wrap">
+        <div class="section-kicker">07 <span aria-hidden="true">/</span> What the solver does</div>
+        <div class="section-intro">
+          <h2>The model turns a contract question<br><em>into integer covering problems.</em></h2>
+          <p>The complete Texas calculations are solved beforehand with exact mixed-integer programming; this page reads saved results. Here is the mathematical route behind the labs above.</p>
+        </div>
+        <ol class="method-steps">
+          <li>
+            <span class="step-number" aria-hidden="true">1</span>
+            <div><h3>Separate the two losses</h3><p>For a pair of failed primes, the uncovered count separates into two channels. Direct loss comes from a failed standby assignment; overload is the excess of surviving-standby requests over reserved slots. A scenario is <strong>blocked</strong> when direct loss alone exceeds its limit.</p><p class="formula-line">D<sub>e</sub> = n<sub>ij</sub> + n<sub>ji</sub> + &Sigma;<sub>b</sub> [n<sub>ib</sub> + n<sub>jb</sub> &minus; y<sub>b</sub>]<sub>+</sub></p></div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">2</span>
+            <div><h3>Test repairability without moving the roster</h3><p>With standby assignments fixed, a protected scenario is repairable by expansion exactly when its direct loss does not exceed the loss limit. If it does, no amount of extra capacity helps; changing the standby assignment is the only route.</p></div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">3</span>
+            <div><h3>Buy the least common expansion</h3><p>The remaining gaps must be covered by added slots. Each slot can hit several scenarios, and each scenario requires a fixed amount of coverage. This is a set-multicover problem; its exact solution is generally NP-hard. The implementation uses HiGHS through SciPy at zero relative gap and checks small instances by enumeration.</p></div>
+          </li>
+          <li>
+            <span class="step-number" aria-hidden="true">4</span>
+            <div><h3>Build the whole resource frontier</h3><p>For each procurement group, integer programs generate all nondominated triples of existing slots moved, additions needed, and blocked pairs: <span class="term-math">(W, R<sub>F</sub>, J)</span>. Combining these fronts across groups yields portfolio optima. The approval experiment then imposes the same caps and changes only which interim tests must pass.</p></div>
+          </li>
+        </ol>
+        <div class="result-ribbon">
+          <div class="result-ribbon-title">The central result</div>
+          <blockquote>Capacity and reassignment are complementary, not substitutes: extra slots can relieve overload at surviving standbys, but cannot replace a missing authorized standby; and even feasible capacity cannot help if it is not counted when assignments are chosen.</blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="section limits" aria-labelledby="limits-title">
+      <div class="wrap limits-grid">
+        <div>
+          <div class="section-kicker">08 <span aria-hidden="true">/</span> What this is not</div>
+          <h2 id="limits-title">A stress test, not a forecast.</h2>
+        </div>
+        <ul>
+          <li>The failure scenarios are constructed from public bids. The paper assumes no probability distribution and does not estimate outage frequency.</li>
+          <li>A slot is an abstract unit of takeover capacity for one job. The calculations do not identify real crews, their prices, or whether a specific firm could supply extra slots.</li>
+          <li>The saved frontier and approval tables describe hypothetical standby agreements. They are not a legal opinion or a purchasing recommendation for a particular agency.</li>
+          <li>Quoted work bids are not reservation fees. The website does not report actual procurement savings.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-kicker">Research illustration · December 2026</p>
+        <p class="footer-title">Reallocating and expanding standby capacity under joint failures of prime contractors</p>
+        <p class="footer-authors">Qian Shang · Xiaoyu Zhang · Yingfeng Zhao · Yinsheng Zhang</p>
+        <p class="footer-fine">Funding: National Key Research and Development Program of China, Grant No. 2023YFD1600400.</p>
+      </div>
+      <div class="footer-links">
+        <a href="data/tx_budget_frontier.csv">Texas frontier data</a>
+        <a href="data/approval_checkpoints.csv">Approval checkpoint data</a>
+        <a href="https://github.com/zhangys11/procure">Source on GitHub</a>
+      </div>
+    </div>
+    <div class="wrap footer-note">
+      <p>All Texas values are precomputed from the paper's saved optimization results. No MILP solver runs in your browser. This page collects no personal data and uses no external fonts or analytics.</p>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+  <noscript><p class="noscript">The interactive labs require JavaScript. Saved CSV tables remain available through the links in the footer.</p></noscript>
+</body>
+</html>

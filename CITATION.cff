@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this illustration or its extracted data, please cite the companion manuscript."
+type: software
+title: "Standby capacity under joint prime failures: interactive research illustration"
+version: "1.0.0"
+date-released: "2026-12-26"
+url: "https://zhangys11.github.io/procure/"
+repository-code: "https://github.com/zhangys11/procure"
+authors:
+  - family-names: "Shang"
+    given-names: "Qian"
+  - family-names: "Zhang"
+    given-names: "Xiaoyu"
+  - family-names: "Zhao"
+    given-names: "Yingfeng"
+  - family-names: "Zhang"
+    given-names: "Yinsheng"
+preferred-citation:
+  type: article
+  title: "Reallocating and expanding standby capacity under joint failures of prime contractors"
+  authors:
+    - family-names: "Shang"
+      given-names: "Qian"
+    - family-names: "Zhang"
+      given-names: "Xiaoyu"
+    - family-names: "Zhao"
+      given-names: "Yingfeng"
+    - family-names: "Zhang"
+      given-names: "Yinsheng"
+  year: 2026
