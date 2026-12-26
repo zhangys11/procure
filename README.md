@@ -8,10 +8,11 @@ A self-contained, static companion to the manuscript
 *Reallocating and expanding standby capacity under joint failures of prime
 contractors* by Qian Shang, Xiaoyu Zhang, Yingfeng Zhao, and Yinsheng Zhang.
 
-The page uses no backend, analytics, or external network dependencies. All
-Texas values are read from saved optimization results. A separate six-job
-teaching model is solved live in the browser by the self-hosted HiGHS
-WebAssembly runtime.
+The page uses no backend, analytics, or external fonts. All Texas values are
+read from saved optimization results. A separate six-job teaching model is
+solved live in the browser by HiGHS WebAssembly. The pinned 4 MB runtime is
+normally fetched from `highs@1.16.1` on jsDelivr for speed, with an identical
+vendored copy under `assets/vendor/highs/` as a local fallback.
 
 ## What the site shows
 
@@ -47,7 +48,7 @@ the set-multicover reformulation, HiGHS/SciPy MILPs, and the nondominated
 | `data/approval_checkpoints.csv` | Copy of the saved approval checkpoint table; the timed comparison uses the Texas row with caps `(20, 23, 42)`. |
 | `assets/example.svg` | Fig. 1 from the current manuscript. |
 | `assets/live-milp-core.js` | Data and LP builder for the constructed six-job lab instance; not Texas data. |
-| `assets/vendor/highs/` | Self-hosted highs-js 1.16.1 runtime (`highs.mjs`, `highs.wasm`) and MIT licence. Loaded lazily by the Live MILP lab. |
+| `assets/vendor/highs/` | Vendored highs-js 1.16.1 runtime (`highs.mjs`, `highs.wasm`) and MIT licence; local fallback for the pinned jsDelivr runtime used by the Live MILP lab. |
 
 `scripts/build_data.py` converts the two CSV files into `assets/demo-data.js`.
 The interface, labels, and small examples are in `index.html`,
@@ -63,11 +64,12 @@ default key numbers (all pairs; `d = 0, 1, 2`) are 5, 4 and 3 slots. These are
 constructed teaching results, not Texas results.
 
 The solver runs only after the section approaches the viewport. The first solve
-downloads roughly 4 MB of WebAssembly; later solves are local and normally take
-tens of milliseconds for this small model. Results state the solver status,
-objective, wall-clock solve time, assignments and losses. A result is shown
-only after its protected-pair constraints are independently checked in the
-page.
+downloads roughly 4 MB of WebAssembly from the pinned jsDelivr runtime, or
+falls back to the vendored copy if the CDN is unavailable after 15 seconds;
+later solves are local and normally take tens of milliseconds for this small
+model. Results state the solver status, objective, wall-clock solve time,
+assignments and losses. A result is shown only after its protected-pair
+constraints are independently checked in the page.
 
 ## Local preview
 

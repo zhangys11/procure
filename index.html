@@ -354,7 +354,7 @@
           <p>Binary <span class="term-math">x</span> chooses one eligible standby for each job. Integer <span class="term-math">y</span> is reserved capacity. Continuous <span class="term-math">o</span> is a nonnegative auxiliary that represents surviving-standby overload in a protected pair. The objective is to minimise <span class="term-math">K = Σ<sub>b</sub> y<sub>b</sub></span>.</p>
           <pre id="milp-lp" tabindex="0">Model will appear after the solver module loads.</pre>
         </details>
-        <p class="micro-note">This six-job model is a teaching example, not a Texas group. Its data and losses are constructed; the actual optimizer is HiGHS 1.16.1 compiled to WebAssembly (MIT), run in a Web Worker.</p>
+        <p class="micro-note">This six-job model is a teaching example, not a Texas group. Its data and losses are constructed; the actual optimizer is HiGHS 1.16.1 compiled to WebAssembly (MIT), run in a Web Worker. The pinned runtime is normally fetched from jsDelivr; a vendored copy is the fallback.</p>
       </div>
     </section>
 

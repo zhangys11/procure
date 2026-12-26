@@ -1,14 +1,31 @@
-import loadHighs from "./vendor/highs/highs.mjs";
 import { LAB, buildMILP } from "./live-milp-core.js";
 
 let solverPromise = null;
 let solveQueue = Promise.resolve();
+const CDN_BASE = "https://cdn.jsdelivr.net/npm/highs@1.16.1/build/";
+
+async function loadFrom(base) {
+  const module = await import(`${base}highs.mjs`);
+  return module.default({ locateFile: (file) => `${base}${file}` });
+}
+
+function withTimeout(promise, milliseconds) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Solver runtime timed out.")), milliseconds);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
+}
 
 function getSolver() {
   if (!solverPromise) {
-    solverPromise = loadHighs({
-      locateFile: (file) => new URL(`./vendor/highs/${file}`, import.meta.url).href,
-    });
+    // The pinned npm runtime is much faster to fetch from jsDelivr than the
+    // large WASM path from a heavily throttled GitHub Pages connection. Keep a
+    // vendored, identical fallback for environments where the CDN is blocked.
+    solverPromise = withTimeout(loadFrom(CDN_BASE), 15000)
+      .catch(() => loadFrom(new URL("./vendor/highs/", import.meta.url).href));
   }
   return solverPromise;
 }
